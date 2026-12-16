@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Majlis Graduasi Tingkatan 5 — Gimik Perasmian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Elegan & Klasik Moden -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk kesan bunyi mewah tanpa URL luar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #050811;
+            color: #f8fafc;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+        }
+        .font-royal {
+            font-family: 'Cinzel', serif;
+        }
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Latar belakang pentas diraja */
+        .royal-stage-bg {
+            background: 
+                radial-gradient(circle at 50% 25%, rgba(217, 119, 6, 0.22) 0%, rgba(15, 23, 42, 0.5) 45%, rgba(5, 8, 17, 1) 88%),
+                linear-gradient(180deg, #070b18 0%, #0b1224 50%, #04060d 100%);
+        }
+        /* Teks Emas Berkilau */
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 35%, #fde68a 65%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-shimmer {
+            background: linear-gradient(90deg, #f59e0b 0%, #fef9c3 25%, #d97706 50%, #fef08a 75%, #f59e0b 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+        }
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+        /* Butang Emas Mewah */
+        .btn-royal-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 50%, #b45309 100%);
+            box-shadow: 0 10px 35px -5px rgba(245, 158, 11, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+        }
+        .btn-royal-gold:hover {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+            box-shadow: 0 14px 45px -5px rgba(251, 191, 36, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+        }
+        /* Bingkai pentas */
+        .stage-frame {
+            box-shadow: 0 0 80px rgba(245, 158, 11, 0.14), inset 0 0 40px rgba(245, 158, 11, 0.06);
+        }
+        #dotCanvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* Animasi zarah emas terapung */
+        .particle {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(253, 224, 71, 0.9) 0%, rgba(245, 158, 11, 0) 70%);
+            pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.85;
+            }
+            80% {
+                opacity: 0.65;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+        @keyframes revealTitle {
+            0% {
+                opacity: 0;
+                transform: scale(0.88) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-reveal {
+            animation: revealTitle 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="royal-stage-bg min-h-screen w-screen h-screen flex flex-col justify-between relative overflow-hidden">
+
+    <!-- Lapisan Zarah Cahaya Emas Pentas -->
+    <div id="particlesContainer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- Bingkai Hiasan Penjuru Papan LED Pentas -->
+    <div class="fixed inset-3 sm:inset-5 border border-amber-500/20 rounded-3xl pointer-events-none z-20 stage-frame">
+        <div class="absolute -top-px -left-px w-8 h-8 border-t-2 border-l-2 border-amber-400/70 rounded-tl-3xl"></div>
+        <div class="absolute -top-px -right-px w-8 h-8 border-t-2 border-r-2 border-amber-400/70 rounded-tr-3xl"></div>
+        <div class="absolute -bottom-px -left-px w-8 h-8 border-b-2 border-l-2 border-amber-400/70 rounded-bl-3xl"></div>
+        <div class="absolute -bottom-px -right-px w-8 h-8 border-b-2 border-r-2 border-amber-400/70 rounded-br-3xl"></div>
+    </div>
+
+    <!-- Bar Kawalan Teknikal Minimalis di Bahagian Atas (Untuk Urus Setia / Teknikal Pentas) -->
+    <header class="relative z-30 w-full px-4 sm:px-10 pt-5 sm:pt-7 flex flex-wrap items-center justify-between gap-2">
+        <!-- Penunjuk Status Sambungan & Status Pin P0 -->
+        <div class="flex items-center gap-2 bg-slate-950/80 border border-amber-500/25 backdrop-blur-md px-3.5 py-2 rounded-full">
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+            <span id="hwStatusLabel" class="text-[11px] sm:text-xs font-medium text-slate-300 tracking-wide">Sedia</span>
+            <span class="text-slate-600">|</span>
+            <span id="pinStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-600/50 text-[10px] sm:text-xs font-bold tracking-wider text-slate-300 flex items-center gap-1.5">
+                <span id="pinStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="pinStatusText">PIN P0: LOW</span>
+            </span>
+        </div>
+
+        <!-- Butang Kawalan Button A, Button B, Skrin Penuh & Sambung Bluetooth -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="btnA" type="button" title="Button A: Papar Nombor 5 & Pin P0 LOW" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-slate-950/85 hover:bg-amber-500/20 active:scale-95 text-amber-300 text-xs font-bold border border-amber-500/35 transition cursor-pointer backdrop-blur-md">
+                Button A
+            </button>
+            <button id="btnB" type="button" title="Button B: Set Semula LED & Pin P0 HIGH" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-slate-950/85 hover:bg-emerald-500/20 active:scale-95 text-emerald-300 text-xs font-bold border border-emerald-500/35 transition cursor-pointer backdrop-blur-md">
+                Button B
+            </button>
+            <button id="fullscreenBtn" type="button" title="Paparan Skrin Penuh Pentas" class="p-2 sm:p-2.5 rounded-full bg-slate-950/80 hover:bg-slate-900 border border-amber-500/25 text-amber-300/80 hover:text-amber-200 transition cursor-pointer backdrop-blur-md">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                </svg>
+            </button>
+            <button id="connectBtn" type="button" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-slate-950/85 hover:bg-slate-900 active:scale-95 text-amber-300 text-xs font-semibold border border-amber-500/35 shadow-lg transition flex items-center gap-2 cursor-pointer backdrop-blur-md">
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10-5 5V2l5 5L7 17" />
+                </svg>
+                <span id="connectBtnText">Sambung micro:bit</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Notifikasi Ralat Ringkas (Jika Perlu) -->
+    <div id="statusBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-[90%] rounded-2xl p-3.5 text-xs sm:text-sm bg-rose-950/95 border border-rose-500/50 text-rose-200 shadow-2xl backdrop-blur-md text-center">
+        <span id="statusText"></span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 1: HALAMAN PERMULAAN (START PAGE / PAPARAN UTAMA PENTAS)         -->
+    <!-- ===================================================================== -->
+    <main id="startScreen" class="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 py-4 transition-all duration-700">
+        <!-- Lambang Topi Graduasi Emas -->
+        <div class="mb-5 sm:mb-7 relative">
+            <div class="absolute inset-0 bg-amber-500/20 blur-2xl rounded-full"></div>
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-500/20 to-slate-900/90 border border-amber-400/40 flex items-center justify-center shadow-2xl">
+                <svg class="w-11 h-11 sm:w-14 sm:h-14 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14v7" />
+                </svg>
+            </div>
+        </div>
+
+        <!-- Tajuk Rasmi Majlis -->
+        <p class="text-xs sm:text-sm md:text-base uppercase tracking-[0.42em] text-amber-300/90 font-semibold mb-2">
+            Acara Gimik Perasmian
+        </p>
+
+        <h1 class="font-royal text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-wider uppercase gold-shimmer drop-shadow-[0_6px_28px_rgba(245,158,11,0.3)] leading-tight max-w-5xl">
+            Majlis Graduasi<br>Tingkatan 5
+        </h1>
+
+        <p class="font-royal text-base sm:text-xl md:text-2xl lg:text-3xl font-bold tracking-[0.22em] uppercase text-amber-200/95 mt-3 sm:mt-4">
+            Sekolah Menengah Seri Setia
+        </p>
+
+        <div class="flex items-center justify-center gap-4 my-5 sm:my-7 w-full max-w-md">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-amber-400/60 to-amber-300"></div>
+            <div class="w-2.5 h-2.5 rotate-45 bg-amber-300 shadow-[0_0_12px_#fcd34d]"></div>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-amber-400/60 to-amber-300"></div>
+        </div>
+
+        <p class="font-serif-elegant italic text-base sm:text-xl md:text-2xl text-slate-300/90 max-w-2xl mb-8 sm:mb-10">
+            “Menjulang Kecemerlangan, Melakar Kejayaan Masa Hadapan”
+        </p>
+
+        <!-- Butang Mula Gimik untuk Perasmi -->
+        <button id="startGimikBtn" type="button" class="btn-royal-gold px-9 py-4 sm:px-12 sm:py-5 rounded-full text-slate-950 font-royal font-extrabold text-base sm:text-xl tracking-[0.2em] uppercase transition-all duration-300 active:scale-95 flex items-center gap-3 cursor-pointer">
+            <span>Mulakan Gimik</span>
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+        </button>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 2: KANVAS SENTUHAN PERASMI (SAMBUNG TITIK ANGKA 5)               -->
+    <!-- ===================================================================== -->
+    <section id="gimikScreen" class="hidden relative z-10 flex-1 flex flex-col items-center justify-between px-4 sm:px-10 py-2 sm:py-4">
+        <!-- Arahan Ringkas & Elegan di Atas Kanvas -->
+        <div class="text-center mt-1">
+            <p class="text-[11px] sm:text-xs uppercase tracking-[0.35em] text-amber-400/80 font-semibold">
+                Majlis Graduasi Tingkatan 5
+            </p>
+            <h2 class="font-royal text-lg sm:text-2xl md:text-3xl font-bold text-amber-100 tracking-wide mt-1">
+                Sentuh &amp; Sambungkan Titik <span class="text-amber-400">1</span> Hingga <span class="text-amber-400">7</span>
+            </h2>
+        </div>
+
+        <!-- Bekas Kanvas Sentuhan Skrin Penuh -->
+        <div id="canvasContainer" class="relative w-full max-w-2xl flex-1 my-2 sm:my-3 rounded-3xl bg-slate-950/60 border border-amber-500/25 shadow-[0_0_60px_rgba(245,158,11,0.12)] backdrop-blur-sm overflow-hidden">
+            <canvas id="dotCanvas"></canvas>
+
+            <!-- Lencana Kemajuan Titik -->
+            <div class="absolute top-3.5 left-4 px-3.5 py-1.5 rounded-full bg-slate-950/85 border border-amber-500/30 text-xs sm:text-sm font-semibold text-amber-200 backdrop-blur-md">
+                Titik: <span id="progressBadge" class="text-amber-400 font-bold">0 / 7</span>
+            </div>
+
+            <!-- Butang Ulang / Kembali Kecil di Penjuru Kanvas -->
+            <div class="absolute top-3.5 right-4 flex items-center gap-2">
+                <button id="resetDotsBtn" type="button" title="Ulang Semula Titik" class="px-3 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-amber-500/30 text-xs font-medium text-amber-200/80 hover:text-amber-200 transition cursor-pointer backdrop-blur-md">
+                    Ulang
+                </button>
+                <button id="backToStartBtn" type="button" title="Kembali ke Halaman Utama" class="px-3 py-1.5 rounded-full bg-slate-950/85 hover:bg-slate-900 border border-slate-700/70 text-xs font-medium text-slate-300 hover:text-white transition cursor-pointer backdrop-blur-md">
+                    Utama
+                </button>
+            </div>
+        </div>
+
+        <div class="h-2 sm:h-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PAGE 3: PAPARAN PENGISYTIHARAN RASMI PENUH PENTAS (SELEPAS ANGKA 5)   -->
+    <!-- ===================================================================== -->
+    <div id="successOverlay" class="hidden fixed inset-0 z-40 royal-stage-bg flex flex-col items-center justify-center text-center px-6 sm:px-12">
+        <!-- Cahaya Emas Pusat -->
+        <div class="absolute w-[34rem] h-[34rem] sm:w-[48rem] sm:h-[48rem] bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-5xl w-full flex flex-col items-center animate-reveal">
+            <!-- Simbol Angka 5 Rasmi -->
+            <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-amber-400/25 to-amber-900/20 border-2 border-amber-300/70 flex items-center justify-center shadow-[0_0_50px_rgba(251,191,36,0.45)] mb-6 sm:mb-8">
+                <span class="font-royal text-5xl sm:text-6xl font-black gold-text-gradient">5</span>
+            </div>
+
+            <p class="text-xs sm:text-base md:text-lg uppercase tracking-[0.45em] text-amber-300 font-bold mb-4">
+                Dengan Rasminya Dilancarkan
+            </p>
+
+            <h1 class="font-royal text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-wider gold-shimmer leading-tight drop-shadow-[0_8px_35px_rgba(245,158,11,0.4)]">
+                Majlis Graduasi<br>Tingkatan 5
+            </h1>
+
+            <p class="font-royal text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-[0.25em] uppercase text-amber-200 mt-4 sm:mt-5">
+                Sekolah Menengah Seri Setia
+            </p>
+
+            <div class="flex items-center justify-center gap-4 my-6 sm:my-8 w-full max-w-lg">
+                <div class="h-px flex-1 bg-gradient-to-r from-transparent via-amber-300/80 to-amber-200"></div>
+                <div class="w-3 h-3 rotate-45 bg-amber-300 shadow-[0_0_15px_#fde047]"></div>
+                <div class="h-px flex-1 bg-gradient-to-l from-transparent via-amber-300/80 to-amber-200"></div>
+            </div>
+
+            <p class="font-serif-elegant italic text-lg sm:text-2xl md:text-3xl text-amber-100/90 max-w-3xl">
+                Tahniah &amp; Syabas Kepada Semua Graduan Tingkatan 5
+            </p>
+        </div>
+
+        <!-- Butang Kawalan Halus di Penjuru Bawah (Set Semula & Kembali ke Paparan Utama) -->
+        <div class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-50 flex items-center gap-2.5">
+            <button id="overlayResetBtn" type="button" class="px-4 py-2 rounded-full bg-slate-950/75 hover:bg-slate-900 border border-amber-500/30 text-xs font-medium text-amber-200/80 hover:text-amber-200 transition cursor-pointer backdrop-blur-md">
+                Set Semula Titik
+            </button>
+            <button id="overlayHomeBtn" type="button" class="px-4 py-2 rounded-full bg-slate-950/85 hover:bg-amber-500/20 border border-amber-400/45 text-xs font-semibold text-amber-300 hover:text-amber-100 transition cursor-pointer backdrop-blur-md flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span>Paparan Utama</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI BLE BBC MICRO:BIT (LED, IO PIN P0 & BUTTON SERVICE)
+        // =========================================================================
+        const MICROBIT_LED_SERVICE_UUID = 'e95dd91d-251d-470a-a062-fa1922dfa9a8';
+        const MICROBIT_LED_MATRIX_STATE_UUID = 'e95d7b77-251d-470a-a062-fa1922dfa9a8';
+
+        const MICROBIT_IO_PIN_SERVICE_UUID = 'e95d127b-251d-470a-a062-fa1922dfa9a8';
+        const MICROBIT_PIN_DATA_UUID = 'e95d8d00-251d-470a-a062-fa1922dfa9a8';
+        const MICROBIT_PIN_AD_CONFIG_UUID = 'e95d5899-251d-470a-a062-fa1922dfa9a8';
+        const MICROBIT_PIN_IO_CONFIG_UUID = 'e95db9fe-251d-470a-a062-fa1922dfa9a8';
+
+        const MICROBIT_BUTTON_SERVICE_UUID = 'e95d9882-251d-470a-a062-fa1922dfa9a8';
+        const MICROBIT_BUTTON_A_STATE_UUID = 'e95dda90-251d-470a-a062-fa1922dfa9a8';
+        const MICROBIT_BUTTON_B_STATE_UUID = 'e95dda91-251d-470a-a062-fa1922dfa9a8';
+
+        // Matriks LED 5x5 Nombor 5 & Padam
+        const NUMBER_5_LED_MATRIX = [
+            0b11111,
+            0b10000,
+            0b11110,
+            0b00001,
+            0b11110
+        ];
+        const EMPTY_LED_MATRIX = [0, 0, 0, 0, 0];
+
+        // Titik Koordinat Nombor 5 (7 Titik Berurutan)
+        const NUMBER_5_POINTS = [
+            { x: 0.72, y: 0.16, label: '1' },
+            { x: 0.28, y: 0.16, label: '2' },
+            { x: 0.28, y: 0.46, label: '3' },
+            { x: 0.62, y: 0.46, label: '4' },
+            { x: 0.74, y: 0.64, label: '5' },
+            { x: 0.60, y: 0.84, label: '6' },
+            { x: 0.26, y: 0.82, label: '7' }
+        ];
+
+        // Pemboleh ubah BLE
+        let bleDevice = null;
+        let ledMatrixCharacteristic = null;
+        let pinDataCharacteristic = null;
+        let pinIoConfigCharacteristic = null;
+        let pinAdConfigCharacteristic = null;
+        let buttonACharacteristic = null;
+        let buttonBCharacteristic = null;
+        let isConnected = false;
+        let pinP0State = 0; // 1 = HIGH, 0 = LOW
+
+        // Barisan giliran GATT supaya arahan BLE tidak bertindih
+        let gattQueue = Promise.resolve();
+        let isPinConfigured = false;
+        function enqueueGattOperation(operation) {
+            gattQueue = gattQueue
+                .then(() => operation())
+                .catch((err) => {
+                    console.warn('Operasi GATT:', err);
+                });
+            return gattQueue;
+        }
+
+        // Pemboleh ubah UI & Skrin
+        const startScreen = document.getElementById('startScreen');
+        const gimikScreen = document.getElementById('gimikScreen');
+        const successOverlay = document.getElementById('successOverlay');
+        const startGimikBtn = document.getElementById('startGimikBtn');
+        const backToStartBtn = document.getElementById('backToStartBtn');
+        const resetDotsBtn = document.getElementById('resetDotsBtn');
+        const overlayResetBtn = document.getElementById('overlayResetBtn');
+        const overlayHomeBtn = document.getElementById('overlayHomeBtn');
+        const connectBtn = document.getElementById('connectBtn');
+        const connectBtnText = document.getElementById('connectBtnText');
+        const statusDot = document.getElementById('statusDot');
+        const hwStatusLabel = document.getElementById('hwStatusLabel');
+        const pinStatusBadge = document.getElementById('pinStatusBadge');
+        const pinStatusDot = document.getElementById('pinStatusDot');
+        const pinStatusText = document.getElementById('pinStatusText');
+        const btnA = document.getElementById('btnA');
+        const btnB = document.getElementById('btnB');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const statusBanner = document.getElementById('statusBanner');
+        const statusText = document.getElementById('statusText');
+        const progressBadge = document.getElementById('progressBadge');
+        const canvasContainer = document.getElementById('canvasContainer');
+        const canvas = document.getElementById('dotCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Keadaan lukisan titik
+        let currentStep = 0;
+        let isDrawing = false;
+        let pointerPos = null;
+        let isCompleted = false;
+        let pulsePhase = 0;
+
+        // =========================================================================
+        // 2. ZARAH CAHAYA EMAS PENTAS & NOTIFIKASI
+        // =========================================================================
+        function initStageParticles() {
+            const container = document.getElementById('particlesContainer');
+            const count = 24;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 5 + 2;
+                p.style.width = `${size}px`;
+                p.style.height = `${size}px`;
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.animationDuration = `${Math.random() * 10 + 9}s`;
+                p.style.animationDelay = `${Math.random() * 8}s`;
+                container.appendChild(p);
+            }
+        }
+
+        let bannerTimeout = null;
+        function showBanner(message) {
+            statusText.textContent = message;
+            statusBanner.classList.remove('hidden');
+            clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => {
+                statusBanner.classList.add('hidden');
+            }, 5000);
+        }
+
+        function updateHardwareStatusLabel() {
+            hwStatusLabel.textContent = isConnected ? 'micro:bit Aktif' : 'Sedia';
+            if (pinP0State === 1) {
+                pinStatusText.textContent = 'PIN P0: HIGH';
+                pinStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                pinStatusBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] sm:text-xs font-bold tracking-wider text-emerald-300 flex items-center gap-1.5';
+            } else {
+                pinStatusText.textContent = 'PIN P0: LOW';
+                pinStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                pinStatusBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] sm:text-xs font-bold tracking-wider text-amber-300 flex items-center gap-1.5';
+            }
+        }
+
+        // =========================================================================
+        // 3. KESAN BUNYI ELEGAN (TONE.JS)
+        // =========================================================================
+        let synth = null;
+        function playStepSound(stepIndex, isFinal = false) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.6 }
+                    }).toDestination();
+                }
+                if (Tone.context.state !== 'running') Tone.start();
+
+                const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'B5', 'C6'];
+                if (isFinal) {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '1.2s');
+                } else {
+                    synth.triggerAttackRelease(notes[stepIndex % notes.length], '0.2s');
+                }
+            } catch (e) {
+                // Abaikan jika audio disekat pelayar
+            }
+        }
+
+        // =========================================================================
+        // 4. KAWALAN LED MATRIX & ROBOTBIT PIN P0 (HIGH / LOW)
+        // =========================================================================
+        function sendLedMatrixToMicrobit(matrixArray) {
+            if (!isConnected || !ledMatrixCharacteristic) return Promise.resolve();
+            return enqueueGattOperation(async () => {
+                try {
+                    const buffer = new Uint8Array(matrixArray);
+                    await ledMatrixCharacteristic.writeValue(buffer);
+                } catch (err) {
+                    console.warn('Ralat menulis LED Matrix:', err);
+                }
+            });
+        }
+
+        function setPinP0(isHigh) {
+            pinP0State = isHigh ? 1 : 0;
+            updateHardwareStatusLabel();
+
+            if (!isConnected || !pinDataCharacteristic) return Promise.resolve();
+
+            return enqueueGattOperation(async () => {
+                try {
+                    // Konfigurasi Pin P0 sebagai Digital Output sekali sahaja selepas sambungan
+                    if (!isPinConfigured) {
+                        if (pinAdConfigCharacteristic) {
+                            await pinAdConfigCharacteristic.writeValue(new Uint8Array([0, 0, 0, 0]));
+                        }
+                        if (pinIoConfigCharacteristic) {
+                            await pinIoConfigCharacteristic.writeValue(new Uint8Array([0, 0, 0, 0]));
+                        }
+                        isPinConfigured = true;
+                    }
+                    // Hantar nilai Pin P0: 1 = HIGH, 0 = LOW
+                    const payload = new Uint8Array([0, isHigh ? 1 : 0]);
+                    await pinDataCharacteristic.writeValue(payload);
+                } catch (err) {
+                    console.warn('Ralat kawalan Pin P0:', err);
+                    showBanner(`Ralat Pin P0: ${err.message}`);
+                }
+            });
+        }
+
+        // Butang A ditekan -> Papar Nombor 5, Pin P0 jadi LOW (0) & lancar gimik rasmi
+        async function handleButtonAPressed() {
+            currentStep = NUMBER_5_POINTS.length;
+            isCompleted = true;
+            isDrawing = false;
+            pointerPos = null;
+            progressBadge.textContent = `${NUMBER_5_POINTS.length} / ${NUMBER_5_POINTS.length}`;
+            playStepSound(NUMBER_5_POINTS.length - 1, true);
+
+            if (!gimikScreen.classList.contains('hidden')) {
+                drawDotActivity();
+            }
+
+            await sendLedMatrixToMicrobit(NUMBER_5_LED_MATRIX);
+            await setPinP0(false);
+            successOverlay.classList.remove('hidden');
+        }
+
+        // Butang B pada micro:bit atau antaramuka ditekan -> Pin P0 jadi HIGH (1) & padamkan LED
+        async function handleButtonBPressed() {
+            resetDotActivity(false);
+            await setPinP0(true);
+            if (isConnected) {
+                await sendLedMatrixToMicrobit(EMPTY_LED_MATRIX);
+            }
+        }
+
+        btnA.addEventListener('click', () => handleButtonAPressed());
+        btnB.addEventListener('click', () => handleButtonBPressed());
+
+        // =========================================================================
+        // 5. SAMBUNGAN WEB BLUETOOTH KE BBC MICRO:BIT
+        // =========================================================================
+        function updateConnectionUI() {
+            if (isConnected) {
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+                connectBtnText.textContent = 'Putuskan';
+                connectBtn.classList.replace('text-amber-300', 'text-emerald-300');
+                connectBtn.classList.replace('border-amber-500/35', 'border-emerald-500/40');
+            } else {
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+                connectBtnText.textContent = 'Sambung micro:bit';
+                connectBtn.classList.replace('text-emerald-300', 'text-amber-300');
+                connectBtn.classList.replace('border-emerald-500/40', 'border-amber-500/35');
+            }
+            updateHardwareStatusLabel();
+        }
+
+        function onDisconnected() {
+            isConnected = false;
+            isPinConfigured = false;
+            pinP0State = 0;
+            ledMatrixCharacteristic = null;
+            pinDataCharacteristic = null;
+            pinIoConfigCharacteristic = null;
+            pinAdConfigCharacteristic = null;
+            buttonACharacteristic = null;
+            buttonBCharacteristic = null;
+            updateConnectionUI();
+        }
+
+        async function connectToMicrobit() {
+            if (isConnected && bleDevice) {
+                bleDevice.gatt.disconnect();
+                onDisconnected();
+                return;
+            }
+
+            if (!navigator.bluetooth) {
+                showBanner('Pelayar ini tidak menyokong Web Bluetooth. Sila gunakan Google Chrome atau Microsoft Edge.');
+                return;
+            }
+
+            try {
+                connectBtnText.textContent = 'Mencari...';
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    filters: [{ namePrefix: 'BBC micro:bit' }],
+                    optionalServices: [
+                        MICROBIT_LED_SERVICE_UUID,
+                        MICROBIT_IO_PIN_SERVICE_UUID,
+                        MICROBIT_BUTTON_SERVICE_UUID
+                    ]
+                });
+
+                bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+                const server = await bleDevice.gatt.connect();
+
+                // 1. LED Service
+                const ledService = await server.getPrimaryService(MICROBIT_LED_SERVICE_UUID);
+                ledMatrixCharacteristic = await ledService.getCharacteristic(MICROBIT_LED_MATRIX_STATE_UUID);
+
+                // 2. IO Pin Service (RobotBit P0)
+                try {
+                    const ioPinService = await server.getPrimaryService(MICROBIT_IO_PIN_SERVICE_UUID);
+                    pinDataCharacteristic = await ioPinService.getCharacteristic(MICROBIT_PIN_DATA_UUID);
+                    pinIoConfigCharacteristic = await ioPinService.getCharacteristic(MICROBIT_PIN_IO_CONFIG_UUID);
+                    pinAdConfigCharacteristic = await ioPinService.getCharacteristic(MICROBIT_PIN_AD_CONFIG_UUID);
+                } catch (ioErr) {
+                    console.warn('IO Pin Service tidak ditemui:', ioErr);
+                }
+
+                // 3. Button Service (Button A & Button B)
+                try {
+                    const buttonService = await server.getPrimaryService(MICROBIT_BUTTON_SERVICE_UUID);
+                    try {
+                        buttonACharacteristic = await buttonService.getCharacteristic(MICROBIT_BUTTON_A_STATE_UUID);
+                        await buttonACharacteristic.startNotifications();
+                        buttonACharacteristic.addEventListener('characteristicvaluechanged', (event) => {
+                            const state = event.target.value.getUint8(0);
+                            if (state === 1 || state === 2) {
+                                handleButtonAPressed();
+                            }
+                        });
+                    } catch (btnAErr) {
+                        console.warn('Button A Characteristic tidak ditemui:', btnAErr);
+                    }
+
+                    buttonBCharacteristic = await buttonService.getCharacteristic(MICROBIT_BUTTON_B_STATE_UUID);
+                    await buttonBCharacteristic.startNotifications();
+                    buttonBCharacteristic.addEventListener('characteristicvaluechanged', (event) => {
+                        const state = event.target.value.getUint8(0);
+                        if (state === 1 || state === 2) {
+                            handleButtonBPressed();
+                        }
+                    });
+                } catch (btnErr) {
+                    console.warn('Button Service tidak ditemui:', btnErr);
+                }
+
+                isConnected = true;
+                updateConnectionUI();
+
+                // Aliran Rasmi: Sebaik sahaja sambung micro:bit, Pin P0 = HIGH & LED bersih
+                await sendLedMatrixToMicrobit(EMPTY_LED_MATRIX);
+                await setPinP0(true);
+
+            } catch (error) {
+                isConnected = false;
+                updateConnectionUI();
+                if (error.name !== 'NotFoundError') {
+                    showBanner(`Gagal menyambung Bluetooth: ${error.message}`);
+                }
+            }
+        }
+
+        connectBtn.addEventListener('click', connectToMicrobit);
+
+        // =========================================================================
+        // 6. NAVIGASI SKRIN & SKRIN PENUH PENTAS
+        // =========================================================================
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        startGimikBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            gimikScreen.classList.remove('hidden');
+            resizeCanvas();
+        });
+
+        backToStartBtn.addEventListener('click', () => {
+            resetDotActivity(false);
+            gimikScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        // =========================================================================
+        // 7. KANVAS INTERAKTIF SAMBUNG TITIK ANGKA 5
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawDotActivity();
+        }
+
+        function getPixelCoords(normPt) {
+            const rect = canvasContainer.getBoundingClientRect();
+            const minSide = Math.min(rect.width, rect.height);
+            const offsetX = (rect.width - minSide) / 2;
+            const offsetY = (rect.height - minSide) / 2;
+            return {
+                x: offsetX + normPt.x * minSide,
+                y: offsetY + normPt.y * minSide
+            };
+        }
+
+        function drawDotActivity() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w === 0 || h === 0) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Bayang panduan lembut angka 5 di latar belakang kanvas
+            ctx.save();
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
+            ctx.lineWidth = Math.max(24, Math.min(w, h) * 0.08);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.setLineDash([12, 14]);
+            ctx.beginPath();
+            NUMBER_5_POINTS.forEach((pt, idx) => {
+                const pos = getPixelCoords(pt);
+                if (idx === 0) ctx.moveTo(pos.x, pos.y);
+                else ctx.lineTo(pos.x, pos.y);
+            });
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Garisan emas bersinar untuk titik yang telah disambungkan
+            if (currentStep > 1) {
+                ctx.save();
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, '#fde047');
+                grad.addColorStop(0.5, '#f59e0b');
+                grad.addColorStop(1, '#fbbf24');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = Math.max(18, Math.min(w, h) * 0.055);
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+                ctx.shadowBlur = 22;
+
+                ctx.beginPath();
+                for (let i = 0; i < currentStep; i++) {
+                    const pos = getPixelCoords(NUMBER_5_POINTS[i]);
+                    if (i === 0) ctx.moveTo(pos.x, pos.y);
+                    else ctx.lineTo(pos.x, pos.y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3. Garisan panduan aktif mengikut sentuhan jari/pen perasmi
+            if (isDrawing && !isCompleted && currentStep > 0 && currentStep < NUMBER_5_POINTS.length && pointerPos) {
+                const lastPos = getPixelCoords(NUMBER_5_POINTS[currentStep - 1]);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.6)';
+                ctx.lineWidth = Math.max(10, Math.min(w, h) * 0.03);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(lastPos.x, lastPos.y);
+                ctx.lineTo(pointerPos.x, pointerPos.y);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Lukis setiap titik bernombor (1 hingga 7)
+            const baseRadius = Math.max(22, Math.min(w, h) * 0.052);
+            NUMBER_5_POINTS.forEach((pt, idx) => {
+                const pos = getPixelCoords(pt);
+                const isDone = idx < currentStep;
+                const isNext = idx === currentStep && !isCompleted;
+
+                // Gelung denyutan emas untuk titik sasaran seterusnya
+                if (isNext) {
+                    const pulseRadius = baseRadius + 8 + Math.sin(pulsePhase) * 6;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, pulseRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Bulatan utama titik
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, baseRadius, 0, Math.PI * 2);
+                if (isDone) {
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.shadowColor = 'rgba(245, 158, 11, 0.7)';
+                    ctx.shadowBlur = 15;
+                } else if (isNext) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.shadowColor = 'rgba(254, 240, 138, 0.8)';
+                    ctx.shadowBlur = 18;
+                } else {
+                    ctx.fillStyle = '#1e293b';
+                }
+                ctx.fill();
+
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = isDone || isNext ? '#ffffff' : 'rgba(245, 158, 11, 0.45)';
+                ctx.stroke();
+
+                // Nombor di dalam titik
+                ctx.fillStyle = isDone || isNext ? '#090d16' : '#fcd34d';
+                ctx.font = `800 ${Math.round(baseRadius * 0.85)}px "Plus Jakarta Sans", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(pt.label, pos.x, pos.y + 1);
+                ctx.restore();
+            });
+        }
+
+        function getEventPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        async function checkPointHit(pos) {
+            if (isCompleted || currentStep >= NUMBER_5_POINTS.length) return;
+
+            const rect = canvasContainer.getBoundingClientRect();
+            const hitRadius = Math.max(40, Math.min(rect.width, rect.height) * 0.095);
+            const targetPos = getPixelCoords(NUMBER_5_POINTS[currentStep]);
+            const dist = Math.hypot(pos.x - targetPos.x, pos.y - targetPos.y);
+
+            if (dist <= hitRadius) {
+                const isLastPoint = currentStep === NUMBER_5_POINTS.length - 1;
+                playStepSound(currentStep, isLastPoint);
+                currentStep++;
+                progressBadge.textContent = `${currentStep} / ${NUMBER_5_POINTS.length}`;
+
+                if (currentStep === NUMBER_5_POINTS.length) {
+                    isCompleted = true;
+                    isDrawing = false;
+                    pointerPos = null;
+                    drawDotActivity();
+
+                    // 1. Papar nombor 5 pada LED BBC micro:bit
+                    await sendLedMatrixToMicrobit(NUMBER_5_LED_MATRIX);
+                    // 2. Tukar Pin P0 pada RobotBit menjadi LOW (0)
+                    await setPinP0(false);
+                    // 3. Papar skrin pengisytiharan rasmi penuh pentas
+                    setTimeout(() => {
+                        successOverlay.classList.remove('hidden');
+                    }, 350);
+                }
+            }
+        }
+
+        function handlePointerStart(e) {
+            if (isCompleted) return;
+            e.preventDefault();
+            isDrawing = true;
+            pointerPos = getEventPos(e);
+            checkPointHit(pointerPos);
+            drawDotActivity();
+        }
+
+        function handlePointerMove(e) {
+            if (!isDrawing || isCompleted) return;
+            e.preventDefault();
+            pointerPos = getEventPos(e);
+            checkPointHit(pointerPos);
+            drawDotActivity();
+        }
+
+        function handlePointerEnd() {
+            isDrawing = false;
+            pointerPos = null;
+            drawDotActivity();
+        }
+
+        function resetDotActivity(restorePinHigh = true) {
+            currentStep = 0;
+            isCompleted = false;
+            isDrawing = false;
+            pointerPos = null;
+            progressBadge.textContent = `0 / ${NUMBER_5_POINTS.length}`;
+            successOverlay.classList.add('hidden');
+            drawDotActivity();
+
+            if (restorePinHigh) {
+                setPinP0(true);
+                if (isConnected) {
+                    sendLedMatrixToMicrobit(EMPTY_LED_MATRIX);
+                }
+            }
+        }
+
+        canvas.addEventListener('mousedown', handlePointerStart);
+        canvas.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerEnd);
+
+        canvas.addEventListener('touchstart', handlePointerStart, { passive: false });
+        canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
+        window.addEventListener('touchend', handlePointerEnd);
+
+        resetDotsBtn.addEventListener('click', () => resetDotActivity(true));
+        overlayResetBtn.addEventListener('click', () => resetDotActivity(true));
+        overlayHomeBtn.addEventListener('click', () => {
+            resetDotActivity(true);
+            gimikScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        // Gelung animasi denyutan titik sasaran
+        function animationLoop() {
+            pulsePhase += 0.08;
+            if (!gimikScreen.classList.contains('hidden') && !isCompleted) {
+                drawDotActivity();
+            }
+            requestAnimationFrame(animationLoop);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            initStageParticles();
+            updateConnectionUI();
+            resizeCanvas();
+            animationLoop();
+        };
+    </script>
+</body>
+</html>
